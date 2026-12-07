@@ -1,0 +1,4 @@
+# The only local source copied into the image is the public entrypoint.
+**
+!Dockerfile
+!entrypoint.sh

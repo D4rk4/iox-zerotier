@@ -1,0 +1,22 @@
+{
+  "resources": {
+    "network": [
+      {
+        "interface-name": "eth0",
+        "network-name": "VPG0",
+        "ipv4": {
+          "ip": "192.0.2.2",
+          "gateway": "192.0.2.1",
+          "mode": "static",
+          "prefix": "30",
+          "default": true
+        }
+      },
+      {
+        "interface-name": "eth1",
+        "network-name": "VPG1",
+        "ipv4": {"disabled": true}
+      }
+    ]
+  }
+}
