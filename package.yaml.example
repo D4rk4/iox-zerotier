@@ -1,30 +1,27 @@
 descriptor-schema-version: "2.12"
-
 info:
   name: "iox_zerotier"
-  description: "ZeroTier IOx container"
-  version: "1.0"
-  author-link: "http://monteops.com"
+  description: "Public upstream ZeroTier One client with an optional L2 bridge"
+  version: "2.0.0"
+  author-link: "https://github.com/D4rk4/iox-zerotier"
   author-name: "Dmitry Galenko"
-
 app:
   cpuarch: "x86_64"
   type: "docker"
   resources:
     profile: custom
-    cpu: "512"
-    disk: "32"
+    cpu: "1000"
+    disk: "512"
     memory: "512"
     network:
-    - description: "Output interface"
+    - description: "Routed underlay / Internet access"
       interface-name: eth0
       ipv6_required: false
       ports:
-        udp:
-        - "9993"
-    - description: "L2 bridge to ZeroTier swarm"
+        udp: ["9993"]
+    - description: "Unnumbered L2 port toward the router"
       interface-name: eth1
       ipv6_required: false
   startup:
     rootfs: rootfs.tar
-    target: ["/entrypoint.sh","changeme"]
+    target: ["/entrypoint.sh"]

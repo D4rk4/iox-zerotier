@@ -1,0 +1,39 @@
+name: Validate public IOx package
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y shellcheck jq
+      - run: shellcheck entrypoint.sh mkIOx.sh redeploy.sh
+      - run: python3 -m unittest discover -s tests -v
+      - run: python3 scripts/check-public-files.py
+      - run: git diff --check
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Build the upstream client for IOx
+        run: docker buildx build --platform linux/amd64 --provenance=false --load -t iox-zerotier:test .
+      - name: Check the binary and legacy archive round trip
+        run: |
+          docker run --rm iox-zerotier:test zerotier-one -v
+          docker image save -o /tmp/docker-save.tar iox-zerotier:test
+          python3 scripts/docker-save-legacy.py /tmp/docker-save.tar /tmp/rootfs.tar
+          docker image rm iox-zerotier:test
+          docker image load -i /tmp/rootfs.tar
+          docker run --rm iox-zerotier:test zerotier-one -v
+      - name: Check Linux TAP and bridge primitives
+        run: |
+          docker run --rm --cap-add=NET_ADMIN --device=/dev/net/tun iox-zerotier:test sh -ec '
+            ip tuntap add dev taptest mode tap
+            ip link add name brtest type bridge
+            ip link set dev taptest master brtest
+            ip link set dev taptest up
+            ip link set dev brtest up
+            bridge link show dev taptest
+          '
