@@ -8,9 +8,12 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     build-essential ca-certificates git \
     && rm -rf /var/lib/apt/lists/*
 WORKDIR /src
-RUN git clone --depth 1 --branch "$ZEROTIER_VERSION" \
-      https://github.com/zerotier/ZeroTierOne.git . \
-    && test "$(git rev-parse HEAD)" = "$ZEROTIER_COMMIT" \
+RUN git init . \
+    && git remote add origin https://github.com/zerotier/ZeroTierOne.git \
+    && git fetch --depth 1 origin "refs/tags/$ZEROTIER_VERSION" \
+    && git checkout --detach FETCH_HEAD \
+    && actual_commit=$(git rev-parse HEAD) \
+    && { test "$actual_commit" = "$ZEROTIER_COMMIT" || { printf "Upstream commit mismatch: %s\n" "$actual_commit" >&2; exit 1; }; } \
     && make -j"$BUILD_JOBS" ZT_SSO_SUPPORTED=0 \
     && strip zerotier-one
 
